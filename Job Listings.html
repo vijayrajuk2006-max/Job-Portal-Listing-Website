@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Portal Website</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+header{
+    background:#2c3e50;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    padding:20px;
+}
+
+.search-section{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.search-section input,
+.search-section select{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+.job-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.job-card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.job-card h3{
+    color:#2c3e50;
+    margin-bottom:10px;
+}
+
+.job-card p{
+    margin:8px 0;
+}
+
+.apply-btn{
+    background:#27ae60;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.apply-btn:hover{
+    background:#219150;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    padding:25px;
+    width:400px;
+    border-radius:10px;
+}
+
+.modal-content input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+.close{
+    float:right;
+    font-size:22px;
+    cursor:pointer;
+}
+
+.submit-btn{
+    width:100%;
+    background:#3498db;
+    color:white;
+    border:none;
+    padding:10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.submit-btn:hover{
+    background:#2980b9;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>💼 Job Portal Website</h1>
+    <p>Find Your Dream Job</p>
+</header>
+
+<div class="container">
+
+<div class="search-section">
+    <input type="text" id="searchJob" placeholder="Search Job Title">
+    
+    <select id="categoryFilter">
+        <option value="All">All Categories</option>
+        <option value="IT">IT</option>
+        <option value="Design">Design</option>
+        <option value="Marketing">Marketing</option>
+    </select>
+</div>
+
+<div class="job-grid" id="jobGrid"></div>
+
+</div>
+
+<div class="modal" id="applyModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+
+        <h2>Apply for Job</h2>
+
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="email" id="email" placeholder="Enter Email">
+
+        <button class="submit-btn" onclick="submitApplication()">
+            Submit Application
+        </button>
+    </div>
+</div>
+
+<script>
+
+const jobs = [
+{
+title:"Full Stack Developer",
+company:"Tech Solutions",
+location:"Hyderabad",
+salary:"₹6 - ₹10 LPA",
+category:"IT"
+},
+{
+title:"Java Developer",
+company:"Code Works",
+location:"Bangalore",
+salary:"₹5 - ₹9 LPA",
+category:"IT"
+},
+{
+title:"UI/UX Designer",
+company:"Creative Studio",
+location:"Chennai",
+salary:"₹4 - ₹7 LPA",
+category:"Design"
+},
+{
+title:"Artificial Intelligent And Machine Learning",
+company:"VN Moun",
+location:"Andhra Pradesh",
+salary:"₹10 - ₹16 LPA",
+category:"Automation"
+},
+{
+title:"Digital Marketer",
+company:"Growth Media",
+location:"Mumbai",
+salary:"₹3 - ₹6 LPA",
+category:"Marketing"
+}
+];
+
+let selectedJob="";
+
+function displayJobs(jobData){
+
+const jobGrid=document.getElementById("jobGrid");
+
+jobGrid.innerHTML="";
+
+jobData.forEach(job=>{
+
+jobGrid.innerHTML += `
+<div class="job-card">
+
+<h3>${job.title}</h3>
+
+<p><strong>Company:</strong> ${job.company}</p>
+
+<p><strong>Location:</strong> ${job.location}</p>
+
+<p><strong>Salary:</strong> ${job.salary}</p>
+
+<p><strong>Category:</strong> ${job.category}</p>
+
+<button class="apply-btn"
+onclick="openModal('${job.title}')">
+Apply Now
+</button>
+
+</div>
+`;
+
+});
+
+}
+
+function filterJobs(){
+
+const search =
+document.getElementById("searchJob")
+.value.toLowerCase();
+
+const category =
+document.getElementById("categoryFilter")
+.value;
+
+const filtered = jobs.filter(job =>
+
+job.title.toLowerCase().includes(search)
+
+&&
+
+(category==="All" ||
+job.category===category)
+
+);
+
+displayJobs(filtered);
+
+}
+
+document.getElementById("searchJob")
+.addEventListener("keyup",filterJobs);
+
+document.getElementById("categoryFilter")
+.addEventListener("change",filterJobs);
+
+function openModal(jobTitle){
+
+selectedJob=jobTitle;
+
+document.getElementById("applyModal")
+.style.display="flex";
+}
+
+function closeModal(){
+
+document.getElementById("applyModal")
+.style.display="none";
+}
+
+function submitApplication(){
+
+const name =
+document.getElementById("name").value;
+
+const email =
+document.getElementById("email").value;
+
+if(name==="" || email===""){
+
+alert("Please fill all fields");
+
+return;
+}
+
+alert(
+`Application Submitted!\n\nJob: ${selectedJob}\nApplicant: ${name}`
+);
+
+closeModal();
+
+document.getElementById("name").value="";
+document.getElementById("email").value="";
+}
+
+displayJobs(jobs);
+
+</script>
+
+</body>
+</html>
